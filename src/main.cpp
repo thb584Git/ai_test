@@ -2,9 +2,9 @@
  * @file main.cpp
  * @brief Steuerung der Onboard-LED auf dem ESP32-C3 mit TaskScheduler.
  *
- * Dieses Programm nutzt die TaskScheduler-Bibliothek, um die LED zuverlässig
- * im Hintergrund zu wechseln: 2 Sekunden dunkel, 500 ms fade-in, 2 Sekunden
- * hell, 500 ms fade-out.
+ * Dieses Programm nutzt die TaskScheduler-Bibliothek, um eine LED-Zustandsmaschine
+ * auszuführen. Die LED läuft in einem wiederholten Zyklus:
+ * 2 Sekunden dunkel, 500 ms Fade-in, 2 Sekunden hell, 500 ms Fade-out.
  */
 
 #include <Arduino.h>
@@ -18,17 +18,26 @@
 const int activePin = 8; /**< Onboard-LED am ESP32-C3: GPIO 8 */
 Scheduler runner;
 const int fadeSteps = 50;
+const int fadeIntervalMs = 10;
 int fadeStep = 0;
+unsigned long stateTimer = 0;
 
-void startFadeOn();
-void fadeOnStep();
-void startFadeOff();
-void fadeOffStep();
+/**
+ * @brief Zustände der LED-Zustandsmaschine.
+ */
+enum LedState {
+  STATE_DARK,
+  STATE_FADE_ON,
+  STATE_BRIGHT,
+  STATE_FADE_OFF
+};
 
-Task darkTask(2000, TASK_ONCE, &startFadeOn);
-Task fadeOnTask(10, 50, &fadeOnStep);
-Task brightTask(2000, TASK_ONCE, &startFadeOff);
-Task fadeOffTask(10, 50, &fadeOffStep);
+LedState currentState = STATE_DARK;
+
+void setLedBrightness(int brightness);
+void ledStateTick();
+
+Task stateTask(fadeIntervalMs, TASK_FOREVER, &ledStateTick);
 
 /**
  * @brief Initialisiert die serielle Schnittstelle und den TaskScheduler.
@@ -48,16 +57,16 @@ void setup() {
   Serial.flush();
 
   pinMode(activePin, OUTPUT);
-  analogWrite(activePin, 0);
+  setLedBrightness(0); // LED aus (active LOW)
 
   runner.init();
-  runner.addTask(darkTask);
-  runner.addTask(fadeOnTask);
-  runner.addTask(brightTask);
-  runner.addTask(fadeOffTask);
+  runner.addTask(stateTask);
+  stateTask.enable();
 
   Serial.println("State: dark 2s");
-  darkTask.enable();
+  currentState = STATE_DARK;
+  stateTimer = 0;
+  fadeStep = 0;
 }
 
 /**
@@ -68,53 +77,66 @@ void loop() {
 }
 
 /**
- * @brief Startet die Fade-in-Phase nach der dunklen Phase.
- */
-void startFadeOn() {
-  Serial.println("State: fading on 500ms");
-  fadeStep = 0;
-  fadeOnTask.enable();
-}
-
-/**
- * @brief Schrittweises Hochfahren der LED-Helligkeit.
+ * @brief Setzt die LED-Helligkeit für aktive LOW-Logik.
  *
- * Diese Funktion wird alle 10 ms vom Scheduler aufgerufen.
+ * @param brightness Helligkeit 0..255 (0 = aus, 255 = voll an)
  */
-void fadeOnStep() {
-  int brightness = map(fadeStep, 0, fadeSteps - 1, 0, 255);
-  analogWrite(activePin, brightness);
-  fadeStep++;
-
-  if (fadeStep >= fadeSteps) {
-    brightTask.enable();
-  }
+void setLedBrightness(int brightness) {
+  analogWrite(activePin, 255 - brightness);
 }
 
 /**
- * @brief Startet die helle Phase nach dem Fade-in.
- */
-void startFadeOff() {
-  Serial.println("State: bright 2s");
-  analogWrite(activePin, 255);
-  fadeStep = 0;
-  fadeOffTask.disable();
-  fadeOffTask.enable();
-}
-
-/**
- * @brief Schrittweises Runterfahren der LED-Helligkeit.
+ * @brief Tick-Funktion für die LED-Zustandsmaschine.
  *
- * Diese Funktion wird alle 10 ms vom Scheduler aufgerufen.
+ * Diese Funktion wird alle 10 ms aufgerufen und steuert dunkle, fade- und
+ * helle Zustände.
  */
-void fadeOffStep() {
-  int brightness = map(fadeStep, 0, fadeSteps - 1, 255, 0);
-  analogWrite(activePin, brightness);
-  fadeStep++;
+void ledStateTick() {
+  switch (currentState) {
+    case STATE_DARK:
+      stateTimer += fadeIntervalMs;
+      if (stateTimer >= 2000) {
+        currentState = STATE_FADE_ON;
+        stateTimer = 0;
+        fadeStep = 0;
+        Serial.println("State: fading on 500ms");
+      }
+      break;
 
-  if (fadeStep >= fadeSteps) {
-    Serial.println("State: dark 2s");
-    fadeOffTask.disable();
-    darkTask.enable();
+    case STATE_FADE_ON: {
+      int brightness = map(fadeStep, 0, fadeSteps - 1, 0, 255);
+      setLedBrightness(brightness);
+      fadeStep++;
+      if (fadeStep >= fadeSteps) {
+        currentState = STATE_BRIGHT;
+        stateTimer = 0;
+        setLedBrightness(255);
+        Serial.println("State: bright 2s");
+      }
+      break;
+    }
+
+    case STATE_BRIGHT:
+      stateTimer += fadeIntervalMs;
+      if (stateTimer >= 2000) {
+        currentState = STATE_FADE_OFF;
+        stateTimer = 0;
+        fadeStep = 0;
+        Serial.println("State: fading off 500ms");
+      }
+      break;
+
+    case STATE_FADE_OFF: {
+      int brightness = map(fadeStep, 0, fadeSteps - 1, 255, 0);
+      setLedBrightness(brightness);
+      fadeStep++;
+      if (fadeStep >= fadeSteps) {
+        currentState = STATE_DARK;
+        stateTimer = 0;
+        setLedBrightness(0);
+        Serial.println("State: dark 2s");
+      }
+      break;
+    }
   }
 }

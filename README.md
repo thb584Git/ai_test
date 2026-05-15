@@ -1,16 +1,16 @@
 # ESP32-C3 LED Fading Example
 
 Dieses Projekt steuert die Onboard-LED eines ESP32-C3 mit PlatformIO und Arduino.
-Die LED wird dabei:
+Der Code wurde auf die `TaskScheduler`-Bibliothek umgebaut und nutzt eine Zustandsmaschine:
 
 - 2 Sekunden dunkel gehalten
-- in 500 ms langsam hochgefahren
+- 500 ms langsam hochgefahren
 - 2 Sekunden hell gehalten
-- in 500 ms langsam heruntergefahren
+- 500 ms langsam heruntergefahren
 
 ## Dateien
 
-- `src/main.cpp` - Programmcode für das LED-Fading und serielle Statusausgaben
+- `src/main.cpp` - Programmcode für das LED-Fading mit TaskScheduler und serielle Statusausgaben
 - `platformio.ini` - PlatformIO-Projektkonfiguration für das `esp32-c3-devkitc-02` Board
 - `.gitignore` - Ausgeschlossene Dateien für das Git-Repository
 
@@ -63,5 +63,5 @@ git commit -m "Beschreibe hier deine Änderungen"
 ## Anpassungen
 
 - Ändere die PIN-Nummer in `src/main.cpp`, wenn deine LED an einem anderen GPIO angeschlossen ist.
-- Passen die Werte in `loop()` an, um Dauer und Übergangszeit des Fades zu verändern.
+- Passe die Werte `fadeSteps`, `fadeIntervalMs` und den `stateTimer` in `src/main.cpp` an, um Dauer und Übergangszeit des Fades zu verändern.
 - Für andere Baudraten kannst du `Serial.begin(115200)` in `src/main.cpp` und `pio device monitor -b 115200` im Monitor-Befehl ändern.
