@@ -1,0 +1,142 @@
+\doxysection{main.\+cpp File Reference}
+\hypertarget{main_8cpp}{}\label{main_8cpp}\index{main.cpp@{main.cpp}}
+
+
+Steuerung der Onboard-\/\+LED auf dem ESP32-\/\+C3 mit Task\+Scheduler.  
+
+
+{\ttfamily \#include $<$Arduino.\+h$>$}\newline
+{\ttfamily \#include $<$Task\+Scheduler.\+h$>$}\newline
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{main_8cpp_a450a7c16ead7b3c7b882536b08f30a00}\label{main_8cpp_a450a7c16ead7b3c7b882536b08f30a00} 
+\#define {\bfseries LED\+\_\+\+BUILTIN}~2
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{main_8cpp_a406de9d429029db9e502b1c78c73d46e}\label{main_8cpp_a406de9d429029db9e502b1c78c73d46e} 
+enum \mbox{\hyperlink{main_8cpp_a406de9d429029db9e502b1c78c73d46e}{Led\+State}} \{ {\bfseries STATE\+\_\+\+DARK}
+, {\bfseries STATE\+\_\+\+FADE\+\_\+\+ON}
+, {\bfseries STATE\+\_\+\+BRIGHT}
+, {\bfseries STATE\+\_\+\+FADE\+\_\+\+OFF}
+ \}
+\begin{DoxyCompactList}\small\item\em Zustände der LED-\/\+Zustandsmaschine. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{main_8cpp_a67dfdd503e3a32b905b5e16c5c4376c6}{set\+Led\+Brightness}} (int brightness)
+\begin{DoxyCompactList}\small\item\em Setzt die LED-\/\+Helligkeit für aktive LOW-\/\+Logik. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{main_8cpp_a5dcf57c24eebfc4983a774c23f7eedb4}{led\+State\+Tick}} ()
+\begin{DoxyCompactList}\small\item\em Tick-\/\+Funktion für die LED-\/\+Zustandsmaschine. \end{DoxyCompactList}\item 
+\Hypertarget{main_8cpp_a39135aadc35edfe3dec2e43cc0644a1f}\label{main_8cpp_a39135aadc35edfe3dec2e43cc0644a1f} 
+Task {\bfseries state\+Task} (fade\+Interval\+Ms, TASK\+\_\+\+FOREVER, \&\mbox{\hyperlink{main_8cpp_a5dcf57c24eebfc4983a774c23f7eedb4}{led\+State\+Tick}})
+\item 
+void \mbox{\hyperlink{main_8cpp_a4fc01d736fe50cf5b977f755b675f11d}{setup}} ()
+\begin{DoxyCompactList}\small\item\em Initialisiert die serielle Schnittstelle und den Task\+Scheduler. \end{DoxyCompactList}\item 
+\Hypertarget{main_8cpp_afe461d27b9c48d5921c00d521181f12f}\label{main_8cpp_afe461d27b9c48d5921c00d521181f12f} 
+void {\bfseries loop} ()
+\begin{DoxyCompactList}\small\item\em Führt den Task\+Scheduler aus. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+const int \mbox{\hyperlink{main_8cpp_a3104a110d19dba1da3b0528e12c1f34d}{active\+Pin}} = 8
+\item 
+\Hypertarget{main_8cpp_a78cd75b2d5cde7da9947506a300ff3ae}\label{main_8cpp_a78cd75b2d5cde7da9947506a300ff3ae} 
+Scheduler {\bfseries runner}
+\item 
+\Hypertarget{main_8cpp_a8978dda7eabedaef616be5d36bdab0d7}\label{main_8cpp_a8978dda7eabedaef616be5d36bdab0d7} 
+const int {\bfseries fade\+Steps} = 50
+\item 
+\Hypertarget{main_8cpp_a389eb525b4bdf8390697e416b29fa3d6}\label{main_8cpp_a389eb525b4bdf8390697e416b29fa3d6} 
+const int {\bfseries fade\+Interval\+Ms} = 10
+\item 
+\Hypertarget{main_8cpp_a27349665fe9e71cd1b51394a4c4918d9}\label{main_8cpp_a27349665fe9e71cd1b51394a4c4918d9} 
+int {\bfseries fade\+Step} = 0
+\item 
+\Hypertarget{main_8cpp_a4b35503e3aa98b3f86106aaa5003bb11}\label{main_8cpp_a4b35503e3aa98b3f86106aaa5003bb11} 
+unsigned long {\bfseries state\+Timer} = 0
+\item 
+\Hypertarget{main_8cpp_a76af1dc51b971fb37b6c5ddcf9378b9e}\label{main_8cpp_a76af1dc51b971fb37b6c5ddcf9378b9e} 
+\mbox{\hyperlink{main_8cpp_a406de9d429029db9e502b1c78c73d46e}{Led\+State}} {\bfseries current\+State} = STATE\+\_\+\+DARK
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Steuerung der Onboard-\/\+LED auf dem ESP32-\/\+C3 mit Task\+Scheduler. 
+
+Dieses Programm nutzt die Task\+Scheduler-\/\+Bibliothek, um eine LED-\/\+Zustandsmaschine zeitgesteuert auszuführen. Der Scheduler verwaltet einen einzelnen Task, der alle 10 ms aufgerufen wird. Dadurch bleibt die Hauptschleife nicht blockiert und andere Scheduler-\/\+Aufgaben können bei Bedarf einfach ergänzt werden.
+
+In {\ttfamily \doxylink{main_8cpp_a4fc01d736fe50cf5b977f755b675f11d}{setup()}} werden folgende Schritte ausgeführt\+:
+\begin{DoxyItemize}
+\item {\ttfamily runner.\+init()} initialisiert den Scheduler
+\item {\ttfamily runner.\+add\+Task(state\+Task)} fügt den LED-\/\+Task hinzu
+\item {\ttfamily state\+Task.\+enable()} aktiviert den Task
+\end{DoxyItemize}
+
+In {\ttfamily \doxylink{main_8cpp_afe461d27b9c48d5921c00d521181f12f}{loop()}} wird {\ttfamily runner.\+execute()} aufgerufen, damit der Scheduler die Task-\/\+Ausführung übernimmt.
+
+Der LED-\/\+Zyklus läuft in einem wiederholten Ablauf\+:
+\begin{DoxyItemize}
+\item 2 Sekunden dunkel
+\item 500 ms Fade-\/in
+\item 2 Sekunden hell
+\item 500 ms Fade-\/out
+\end{DoxyItemize}
+
+\begin{DoxyNote}{Note}
+Die LED ist am GPIO 8 angeschlossen und verwendet aktive LOW-\/\+Logik. 
+\end{DoxyNote}
+
+
+\label{doc-func-members}
+\Hypertarget{main_8cpp_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{main_8cpp_a5dcf57c24eebfc4983a774c23f7eedb4}\index{main.cpp@{main.cpp}!ledStateTick@{ledStateTick}}
+\index{ledStateTick@{ledStateTick}!main.cpp@{main.cpp}}
+\doxysubsubsection{\texorpdfstring{ledStateTick()}{ledStateTick()}}
+{\footnotesize\ttfamily \label{main_8cpp_a5dcf57c24eebfc4983a774c23f7eedb4} 
+void led\+State\+Tick (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Tick-\/\+Funktion für die LED-\/\+Zustandsmaschine. 
+
+Diese Funktion wird alle 10 ms aufgerufen und steuert dunkle, fade-\/ und helle Zustände. \Hypertarget{main_8cpp_a67dfdd503e3a32b905b5e16c5c4376c6}\index{main.cpp@{main.cpp}!setLedBrightness@{setLedBrightness}}
+\index{setLedBrightness@{setLedBrightness}!main.cpp@{main.cpp}}
+\doxysubsubsection{\texorpdfstring{setLedBrightness()}{setLedBrightness()}}
+{\footnotesize\ttfamily \label{main_8cpp_a67dfdd503e3a32b905b5e16c5c4376c6} 
+void set\+Led\+Brightness (\begin{DoxyParamCaption}\item[{int}]{brightness}{}\end{DoxyParamCaption})}
+
+
+
+Setzt die LED-\/\+Helligkeit für aktive LOW-\/\+Logik. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em brightness} & Helligkeit 0..255 (0 = aus, 255 = voll an) \\
+\hline
+\end{DoxyParams}
+\Hypertarget{main_8cpp_a4fc01d736fe50cf5b977f755b675f11d}\index{main.cpp@{main.cpp}!setup@{setup}}
+\index{setup@{setup}!main.cpp@{main.cpp}}
+\doxysubsubsection{\texorpdfstring{setup()}{setup()}}
+{\footnotesize\ttfamily \label{main_8cpp_a4fc01d736fe50cf5b977f755b675f11d} 
+void setup (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Initialisiert die serielle Schnittstelle und den Task\+Scheduler. 
+
+Die serielle Schnittstelle wird mit 115200 Baud gestartet. Anschließend wird das LED-\/\+Pin als Ausgang konfiguriert, die Anfangshelligkeit gesetzt und die Task-\/\+Objekte zum Scheduler hinzugefügt. 
+
+\label{doc-var-members}
+\Hypertarget{main_8cpp_doc-var-members}
+\doxysubsection{Variable Documentation}
+\Hypertarget{main_8cpp_a3104a110d19dba1da3b0528e12c1f34d}\index{main.cpp@{main.cpp}!activePin@{activePin}}
+\index{activePin@{activePin}!main.cpp@{main.cpp}}
+\doxysubsubsection{\texorpdfstring{activePin}{activePin}}
+{\footnotesize\ttfamily \label{main_8cpp_a3104a110d19dba1da3b0528e12c1f34d} 
+const int active\+Pin = 8}
+
+Onboard-\/\+LED am ESP32-\/\+C3\+: GPIO 8 

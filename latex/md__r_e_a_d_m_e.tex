@@ -1,0 +1,73 @@
+\chapter{ESP32-\/\+C3 LED Fading Example }
+\hypertarget{md__r_e_a_d_m_e}{}\label{md__r_e_a_d_m_e}\index{ESP32-\/C3 LED Fading Example@{ESP32-\/C3 LED Fading Example}}
+\label{md__r_e_a_d_m_e_autotoc_md0}%
+\Hypertarget{md__r_e_a_d_m_e_autotoc_md0}%
+
+
+Dieses Projekt steuert die Onboard-\/\+LED eines ESP32-\/\+C3 mit Platform\+IO und Arduino. Der Code wurde auf die {\ttfamily Task\+Scheduler}-\/Bibliothek umgebaut und nutzt eine Zustandsmaschine\+:
+
+
+\begin{DoxyItemize}
+\item 2 Sekunden dunkel gehalten
+\item 500 ms langsam hochgefahren
+\item 2 Sekunden hell gehalten
+\item 500 ms langsam heruntergefahren
+\end{DoxyItemize}\hypertarget{md__r_e_a_d_m_e_autotoc_md1}{}\doxysection{\texorpdfstring{Dateien}{Dateien}}\label{md__r_e_a_d_m_e_autotoc_md1}
+
+\begin{DoxyItemize}
+\item {\ttfamily src/main.\+cpp} -\/ Programmcode für das LED-\/\+Fading mit Task\+Scheduler und serielle Statusausgaben
+\item {\ttfamily platformio.\+ini} -\/ Platform\+IO-\/\+Projektkonfiguration für das {\ttfamily esp32-\/c3-\/devkitc-\/02} Board
+\item {\ttfamily .gitignore} -\/ Ausgeschlossene Dateien für das Git-\/\+Repository
+\end{DoxyItemize}\hypertarget{md__r_e_a_d_m_e_autotoc_md2}{}\doxysection{\texorpdfstring{Build \& Upload}{Build \& Upload}}\label{md__r_e_a_d_m_e_autotoc_md2}
+Im Projektverzeichnis\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{pio\ run}
+\DoxyCodeLine{pio\ run\ -\/t\ upload}
+
+\end{DoxyCode}
+\hypertarget{md__r_e_a_d_m_e_autotoc_md3}{}\doxysection{\texorpdfstring{Serieller Monitor}{Serieller Monitor}}\label{md__r_e_a_d_m_e_autotoc_md3}
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{pio\ device\ monitor\ -\/b\ 115200}
+
+\end{DoxyCode}
+\hypertarget{md__r_e_a_d_m_e_autotoc_md4}{}\doxysection{\texorpdfstring{Git}{Git}}\label{md__r_e_a_d_m_e_autotoc_md4}
+Das Projekt ist als Git-\/\+Repository initialisiert. Änderungen können mit folgenden Befehlen erfasst werden\+:
+
+
+\begin{DoxyCode}{0}
+\DoxyCodeLine{git\ add\ .}
+\DoxyCodeLine{git\ commit\ -\/m\ "{}Beschreibe\ hier\ deine\ Änderungen"{}}
+
+\end{DoxyCode}
+\hypertarget{md__r_e_a_d_m_e_autotoc_md5}{}\doxysection{\texorpdfstring{Hinweise}{Hinweise}}\label{md__r_e_a_d_m_e_autotoc_md5}
+
+\begin{DoxyItemize}
+\item Nutze das Board {\ttfamily esp32-\/c3-\/devkitc-\/02} oder ein kompatibles ESP32-\/\+C3-\/\+Board.
+\item Die Onboard-\/\+LED ist im aktuellen Projekt auf GPIO 8 konfiguriert.
+\item Der serielle Monitor ist auf {\ttfamily 115200} Baud eingestellt.
+\item Bei Problemen mit dem seriellen Monitor prüfe den COM-\/\+Port mit {\ttfamily pio device list}.
+\end{DoxyItemize}\hypertarget{md__r_e_a_d_m_e_autotoc_md6}{}\doxysection{\texorpdfstring{Bedienung}{Bedienung}}\label{md__r_e_a_d_m_e_autotoc_md6}
+
+\begin{DoxyEnumerate}
+\item Verbinde das ESP32-\/\+C3-\/\+Dev\+Kit mit dem PC.
+\item Baue das Projekt mit {\ttfamily pio run}.
+\item Lade die Firmware mit {\ttfamily pio run -\/t upload} hoch.
+\item Öffne den seriellen Monitor mit {\ttfamily pio device monitor -\/b 115200}.
+\item Beobachte die LED und die Statusmeldungen auf der Konsole.
+\end{DoxyEnumerate}\hypertarget{md__r_e_a_d_m_e_autotoc_md7}{}\doxysection{\texorpdfstring{Projektstruktur}{Projektstruktur}}\label{md__r_e_a_d_m_e_autotoc_md7}
+
+\begin{DoxyItemize}
+\item {\ttfamily src/main.\+cpp} -\/ Hauptprogramm mit LED-\/\+Fading und seriellen Ausgaben
+\item {\ttfamily platformio.\+ini} -\/ Board-\/ und Framework-\/\+Konfiguration für Platform\+IO
+\item {\ttfamily .gitignore} -\/ Ausgeschlossene Dateien für das Git-\/\+Repository
+\item {\ttfamily README.\+md} -\/ Projektbeschreibung und Nutzungshinweise
+\end{DoxyItemize}\hypertarget{md__r_e_a_d_m_e_autotoc_md8}{}\doxysection{\texorpdfstring{Anpassungen}{Anpassungen}}\label{md__r_e_a_d_m_e_autotoc_md8}
+
+\begin{DoxyItemize}
+\item Ändere die PIN-\/\+Nummer in {\ttfamily src/main.\+cpp}, wenn deine LED an einem anderen GPIO angeschlossen ist.
+\item Passe die Werte {\ttfamily fade\+Steps}, {\ttfamily fade\+Interval\+Ms} und den {\ttfamily state\+Timer} in {\ttfamily src/main.\+cpp} an, um Dauer und Übergangszeit des Fades zu verändern.
+\item Für andere Baudraten kannst du {\ttfamily Serial.\+begin(115200)} in {\ttfamily src/main.\+cpp} und {\ttfamily pio device monitor -\/b 115200} im Monitor-\/\+Befehl ändern. 
+\end{DoxyItemize}
