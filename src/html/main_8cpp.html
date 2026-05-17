@@ -113,8 +113,8 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a67dfdd503e3a32b905b5e16c5c4376c6" id="r_a67dfdd503e3a32b905b5e16c5c4376c6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67dfdd503e3a32b905b5e16c5c4376c6">setLedBrightness</a> (int brightness)</td></tr>
-<tr class="memdesc:a67dfdd503e3a32b905b5e16c5c4376c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Setzt die LED-Helligkeit für aktive LOW-Logik.  <br /></td></tr>
+<tr class="memitem:a67dfdd503e3a32b905b5e16c5c4376c6" id="r_a67dfdd503e3a32b905b5e16c5c4376c6"><td class="memItemLeft" align="right" valign="top"><a id="a67dfdd503e3a32b905b5e16c5c4376c6" name="a67dfdd503e3a32b905b5e16c5c4376c6"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>setLedBrightness</b> (int brightness)</td></tr>
 <tr class="memitem:a5dcf57c24eebfc4983a774c23f7eedb4" id="r_a5dcf57c24eebfc4983a774c23f7eedb4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5dcf57c24eebfc4983a774c23f7eedb4">ledStateTick</a> ()</td></tr>
 <tr class="memdesc:a5dcf57c24eebfc4983a774c23f7eedb4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tick-Funktion für die LED-Zustandsmaschine.  <br /></td></tr>
 <tr class="memitem:a39135aadc35edfe3dec2e43cc0644a1f" id="r_a39135aadc35edfe3dec2e43cc0644a1f"><td class="memItemLeft" align="right" valign="top"><a id="a39135aadc35edfe3dec2e43cc0644a1f" name="a39135aadc35edfe3dec2e43cc0644a1f"></a>
@@ -151,9 +151,9 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>stateTimer</
 </ul>
 <p>In <span class="tt"><a class="el" href="#afe461d27b9c48d5921c00d521181f12f" title="Führt den TaskScheduler aus.">loop()</a></span> wird <span class="tt">runner.execute()</span> aufgerufen, damit der Scheduler die Task-Ausführung übernimmt.</p>
 <p>Der LED-Zyklus läuft in einem wiederholten Ablauf:</p><ul>
-<li>2 Sekunden dunkel</li>
+<li>1 Sekunde dunkel</li>
 <li>500 ms Fade-in</li>
-<li>2 Sekunden hell</li>
+<li>1 Sekunde hell</li>
 <li>500 ms Fade-out</li>
 </ul>
 <dl class="section note"><dt>Note</dt><dd>Die LED ist am GPIO 8 angeschlossen und verwendet aktive LOW-Logik. </dd></dl>
@@ -175,30 +175,7 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>stateTimer</
 
 <p>Tick-Funktion für die LED-Zustandsmaschine. </p>
 <p>Diese Funktion wird alle 10 ms aufgerufen und steuert dunkle, fade- und helle Zustände. </p>
-
-</div>
-</div>
-<a id="a67dfdd503e3a32b905b5e16c5c4376c6" name="a67dfdd503e3a32b905b5e16c5c4376c6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a67dfdd503e3a32b905b5e16c5c4376c6">&#9670;&#160;</a></span>setLedBrightness()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void setLedBrightness </td>
-          <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>brightness</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Setzt die LED-Helligkeit für aktive LOW-Logik. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">brightness</td><td>Helligkeit 0..255 (0 = aus, 255 = voll an) </td></tr>
-  </table>
-  </dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_e_1_2_privatdaten_0d_ryzen25_2_pio__projekte_2_e_sp32-_c3-_a_i_test_2src_2main_8cpp-example.html#a2">E:/Privatdaten@Ryzen25/Pio_Projekte/ESp32-C3-AITest/src/main.cpp</a>.</dd>
 </dl>
 
 </div>
@@ -220,6 +197,8 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>stateTimer</
 
 <p>Initialisiert die serielle Schnittstelle und den TaskScheduler. </p>
 <p>Die serielle Schnittstelle wird mit 115200 Baud gestartet. Anschließend wird das LED-Pin als Ausgang konfiguriert, die Anfangshelligkeit gesetzt und die Task-Objekte zum Scheduler hinzugefügt. </p>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_e_1_2_privatdaten_0d_ryzen25_2_pio__projekte_2_e_sp32-_c3-_a_i_test_2src_2main_8cpp-example.html#a3">E:/Privatdaten@Ryzen25/Pio_Projekte/ESp32-C3-AITest/src/main.cpp</a>.</dd>
+</dl>
 
 </div>
 </div>
@@ -236,6 +215,8 @@ unsigned long&#160;</td><td class="memItemRight" valign="bottom"><b>stateTimer</
       </table>
 </div><div class="memdoc">
 <p>Onboard-LED am ESP32-C3: GPIO 8 </p>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="_e_1_2_privatdaten_0d_ryzen25_2_pio__projekte_2_e_sp32-_c3-_a_i_test_2src_2main_8cpp-example.html#_a0">E:/Privatdaten@Ryzen25/Pio_Projekte/ESp32-C3-AITest/src/main.cpp</a>.</dd>
+</dl>
 
 </div>
 </div>

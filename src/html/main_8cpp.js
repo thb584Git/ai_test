@@ -8,7 +8,6 @@ var main_8cpp =
     ] ],
     [ "ledStateTick", "main_8cpp.html#a5dcf57c24eebfc4983a774c23f7eedb4", null ],
     [ "loop", "main_8cpp.html#afe461d27b9c48d5921c00d521181f12f", null ],
-    [ "setLedBrightness", "main_8cpp.html#a67dfdd503e3a32b905b5e16c5c4376c6", null ],
     [ "setup", "main_8cpp.html#a4fc01d736fe50cf5b977f755b675f11d", null ],
     [ "activePin", "main_8cpp.html#a3104a110d19dba1da3b0528e12c1f34d", null ]
 ];

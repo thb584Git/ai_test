@@ -33,13 +33,14 @@ var NAVTREE =
         [ "Variables", "globals_vars.html", null ],
         [ "Enumerations", "globals_enum.html", null ]
       ] ]
-    ] ]
+    ] ],
+    [ "Examples", "examples.html", "examples" ]
   ] ]
 ];
 
 var NAVTREEINDEX =
 [
-"files.html"
+"_e_1_2_privatdaten_0d_ryzen25_2_pio__projekte_2_e_sp32-_c3-_a_i_test_2src_2main_8cpp-example.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

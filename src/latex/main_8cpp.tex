@@ -26,8 +26,9 @@ enum \mbox{\hyperlink{main_8cpp_a406de9d429029db9e502b1c78c73d46e}{Led\+State}} 
 \doxysubsubsection*{Functions}
 \begin{DoxyCompactItemize}
 \item 
-void \mbox{\hyperlink{main_8cpp_a67dfdd503e3a32b905b5e16c5c4376c6}{set\+Led\+Brightness}} (int brightness)
-\begin{DoxyCompactList}\small\item\em Setzt die LED-\/\+Helligkeit für aktive LOW-\/\+Logik. \end{DoxyCompactList}\item 
+\Hypertarget{main_8cpp_a67dfdd503e3a32b905b5e16c5c4376c6}\label{main_8cpp_a67dfdd503e3a32b905b5e16c5c4376c6} 
+void {\bfseries set\+Led\+Brightness} (int brightness)
+\item 
 void \mbox{\hyperlink{main_8cpp_a5dcf57c24eebfc4983a774c23f7eedb4}{led\+State\+Tick}} ()
 \begin{DoxyCompactList}\small\item\em Tick-\/\+Funktion für die LED-\/\+Zustandsmaschine. \end{DoxyCompactList}\item 
 \Hypertarget{main_8cpp_a39135aadc35edfe3dec2e43cc0644a1f}\label{main_8cpp_a39135aadc35edfe3dec2e43cc0644a1f} 
@@ -79,9 +80,9 @@ In {\ttfamily \doxylink{main_8cpp_afe461d27b9c48d5921c00d521181f12f}{loop()}} wi
 
 Der LED-\/\+Zyklus läuft in einem wiederholten Ablauf\+:
 \begin{DoxyItemize}
-\item 2 Sekunden dunkel
+\item 1 Sekunde dunkel
 \item 500 ms Fade-\/in
-\item 2 Sekunden hell
+\item 1 Sekunde hell
 \item 500 ms Fade-\/out
 \end{DoxyItemize}
 
@@ -103,21 +104,9 @@ void led\+State\+Tick (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
 
 Tick-\/\+Funktion für die LED-\/\+Zustandsmaschine. 
 
-Diese Funktion wird alle 10 ms aufgerufen und steuert dunkle, fade-\/ und helle Zustände. \Hypertarget{main_8cpp_a67dfdd503e3a32b905b5e16c5c4376c6}\index{main.cpp@{main.cpp}!setLedBrightness@{setLedBrightness}}
-\index{setLedBrightness@{setLedBrightness}!main.cpp@{main.cpp}}
-\doxysubsubsection{\texorpdfstring{setLedBrightness()}{setLedBrightness()}}
-{\footnotesize\ttfamily \label{main_8cpp_a67dfdd503e3a32b905b5e16c5c4376c6} 
-void set\+Led\+Brightness (\begin{DoxyParamCaption}\item[{int}]{brightness}{}\end{DoxyParamCaption})}
-
-
-
-Setzt die LED-\/\+Helligkeit für aktive LOW-\/\+Logik. 
-
-
-\begin{DoxyParams}{Parameters}
-{\em brightness} & Helligkeit 0..255 (0 = aus, 255 = voll an) \\
-\hline
-\end{DoxyParams}
+Diese Funktion wird alle 10 ms aufgerufen und steuert dunkle, fade-\/ und helle Zustände. \begin{Desc}
+\item[Examples]\par
+\mbox{\hyperlink{_e_1_2_privatdaten_0d_ryzen25_2_pio__projekte_2_e_sp32-_c3-_a_i_test_2src_2main_8cpp-example}{E\+:/\+Privatdaten@\+Ryzen25/\+Pio\+\_\+\+Projekte/\+ESp32-\/\+C3-\/\+AITest/src/main.\+cpp}}.\end{Desc}
 \Hypertarget{main_8cpp_a4fc01d736fe50cf5b977f755b675f11d}\index{main.cpp@{main.cpp}!setup@{setup}}
 \index{setup@{setup}!main.cpp@{main.cpp}}
 \doxysubsubsection{\texorpdfstring{setup()}{setup()}}
@@ -128,7 +117,10 @@ void setup (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
 
 Initialisiert die serielle Schnittstelle und den Task\+Scheduler. 
 
-Die serielle Schnittstelle wird mit 115200 Baud gestartet. Anschließend wird das LED-\/\+Pin als Ausgang konfiguriert, die Anfangshelligkeit gesetzt und die Task-\/\+Objekte zum Scheduler hinzugefügt. 
+Die serielle Schnittstelle wird mit 115200 Baud gestartet. Anschließend wird das LED-\/\+Pin als Ausgang konfiguriert, die Anfangshelligkeit gesetzt und die Task-\/\+Objekte zum Scheduler hinzugefügt. \begin{Desc}
+\item[Examples]\par
+\mbox{\hyperlink{_e_1_2_privatdaten_0d_ryzen25_2_pio__projekte_2_e_sp32-_c3-_a_i_test_2src_2main_8cpp-example}{E\+:/\+Privatdaten@\+Ryzen25/\+Pio\+\_\+\+Projekte/\+ESp32-\/\+C3-\/\+AITest/src/main.\+cpp}}.\end{Desc}
+
 
 \label{doc-var-members}
 \Hypertarget{main_8cpp_doc-var-members}
@@ -139,4 +131,6 @@ Die serielle Schnittstelle wird mit 115200 Baud gestartet. Anschließend wird da
 {\footnotesize\ttfamily \label{main_8cpp_a3104a110d19dba1da3b0528e12c1f34d} 
 const int active\+Pin = 8}
 
-Onboard-\/\+LED am ESP32-\/\+C3\+: GPIO 8 
+Onboard-\/\+LED am ESP32-\/\+C3\+: GPIO 8 \begin{Desc}
+\item[Examples]\par
+\mbox{\hyperlink{_e_1_2_privatdaten_0d_ryzen25_2_pio__projekte_2_e_sp32-_c3-_a_i_test_2src_2main_8cpp-example}{E\+:/\+Privatdaten@\+Ryzen25/\+Pio\+\_\+\+Projekte/\+ESp32-\/\+C3-\/\+AITest/src/main.\+cpp}}.\end{Desc}
