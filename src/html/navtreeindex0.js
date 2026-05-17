@@ -1,0 +1,22 @@
+var NAVTREEINDEX0 =
+{
+"_e_1_2_privatdaten_0d_ryzen25_2_pio__projekte_2_e_sp32-_c3-_a_i_test_2src_2main_8cpp-example.html":[1,0],
+"examples.html":[1],
+"files.html":[0,0],
+"globals.html":[0,1,0],
+"globals_enum.html":[0,1,3],
+"globals_func.html":[0,1,1],
+"globals_vars.html":[0,1,2],
+"index.html":[],
+"main_8cpp.html":[0,0,0],
+"main_8cpp.html#a3104a110d19dba1da3b0528e12c1f34d":[0,0,0,4],
+"main_8cpp.html#a406de9d429029db9e502b1c78c73d46e":[0,0,0,0],
+"main_8cpp.html#a406de9d429029db9e502b1c78c73d46ea23eb0fa97882e07b10fb28ab5a2992ad":[0,0,0,0,2],
+"main_8cpp.html#a406de9d429029db9e502b1c78c73d46ea81c764f92e4f9da23e3fbe8ffa103f75":[0,0,0,0,0],
+"main_8cpp.html#a406de9d429029db9e502b1c78c73d46eab588b0c39951a25d7bfcf8db8acacc27":[0,0,0,0,3],
+"main_8cpp.html#a406de9d429029db9e502b1c78c73d46eadb5efa4986bbcf9678c7acaf9e018f4a":[0,0,0,0,1],
+"main_8cpp.html#a4fc01d736fe50cf5b977f755b675f11d":[0,0,0,3],
+"main_8cpp.html#a5dcf57c24eebfc4983a774c23f7eedb4":[0,0,0,1],
+"main_8cpp.html#afe461d27b9c48d5921c00d521181f12f":[0,0,0,2],
+"pages.html":[]
+};

@@ -1,0 +1,157 @@
+\doxysection{E\+:/\+Privatdaten@\+Ryzen25/\+Pio\+\_\+\+Projekte/\+ESp32-\/\+C3-\/\+AITest/src/main.\+cpp}
+\hypertarget{_e_1_2_privatdaten_0d_ryzen25_2_pio__projekte_2_e_sp32-_c3-_a_i_test_2src_2main_8cpp-example}{}\label{_e_1_2_privatdaten_0d_ryzen25_2_pio__projekte_2_e_sp32-_c3-_a_i_test_2src_2main_8cpp-example}Setzt die Helligkeit der Onboard-\/\+LED.
+
+Setzt die Helligkeit der Onboard-\/\+LED.\+Diese Funktion steuert die Helligkeit der LED, die an {\ttfamily active\+Pin} angeschlossen ist. Die Hardware verwendet aktive LOW-\/\+Logik, d. h. ein niedriger Pin-\/\+Pegel entspricht einer höheren LED-\/\+Helligkeit. Intern wird daher der übergebene Helligkeitswert invertiert und als PWM-\/\+Duty an den LEDC-\/\+Kanal 0 geschrieben.
+
+Implementierungsdetails\+:
+\begin{DoxyItemize}
+\item Erwarteter Eingabebereich\+: 0..255 (8-\/bit). Werte außerhalb dieses Bereichs werden intern mit {\ttfamily constrain()} auf das zulässige Intervall begrenzt.
+\item Die Funktion nutzt den ESP32-\/\+LEDC-\/\+Treiber ({\ttfamily ledc\+Write} auf Kanal 0). Der Kanal muss zuvor (in {\ttfamily \doxylink{main_8cpp_a4fc01d736fe50cf5b977f755b675f11d}{setup()}}) mit {\ttfamily ledc\+Setup()} initialisiert und der Pin mit {\ttfamily ledc\+Attach\+Pin()} verbunden worden sein.
+\item Mapping\+: {\ttfamily brightness = 0} → LED aus (nach Inversion Duty=255), {\ttfamily brightness = 255} → LED voll an (nach Inversion Duty=0).
+\end{DoxyItemize}
+
+
+\begin{DoxyParams}[1]{Parameters}
+\mbox{\texttt{in}}  & {\em brightness} & Gewünschte Helligkeit im Bereich 0..255 (0 = aus, 255 = voll an). Werte außerhalb werden automatisch auf 0..255 begrenzt.\\
+\hline
+\end{DoxyParams}
+\begin{DoxyPrecond}{Precondition}
+{\ttfamily pin\+Mode(active\+Pin, OUTPUT)}, {\ttfamily ledc\+Setup(0, ...)} und {\ttfamily ledc\+Attach\+Pin(active\+Pin, 0)} müssen zuvor aufgerufen worden sein. 
+\end{DoxyPrecond}
+\begin{DoxyPostcond}{Postcondition}
+Die PWM-\/\+Duty am LEDC-\/\+Kanal 0 entspricht dem invertierten Helligkeitswert.
+\end{DoxyPostcond}
+\begin{DoxyNote}{Note}
+
+\begin{DoxyItemize}
+\item Verwende diese Funktion nicht in zeitkritischen Interrupt-\/\+Routinen, da {\ttfamily ledc\+Write()} intern SPIFFS/\+RTOS-\/\+Ressourcen benutzen kann; für ISR-\/sichere Anwendungen ist ein anderer Ansatz nötig.
+\item Falls eine andere PWM-\/\+Auflösung oder Frequenz benötigt wird, passe {\ttfamily ledc\+Setup()} in {\ttfamily \doxylink{main_8cpp_a4fc01d736fe50cf5b977f755b675f11d}{setup()}} entsprechend an.
+\end{DoxyItemize}
+\end{DoxyNote}
+\begin{DoxySeeAlso}{See also}
+\doxylink{main_8cpp_a4fc01d736fe50cf5b977f755b675f11d}{setup()} — initialisiert LEDC-\/\+Kanal und Pin
+\end{DoxySeeAlso}
+// Volle Helligkeit set\+Led\+Brightness(255); // Halbe Helligkeit set\+Led\+Brightness(128);
+
+
+\begin{DoxyCodeInclude}{0}
+\DoxyCodeLine{}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <Arduino.h>}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#include\ <TaskScheduler.h>}}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{comment}{//\ Falls\ LED\_BUILTIN\ nicht\ definiert\ ist,\ Fallback\ auf\ GPIO2}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#ifndef\ LED\_BUILTIN}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#define\ LED\_BUILTIN\ 2}}
+\DoxyCodeLine{\textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{main_8cpp_a3104a110d19dba1da3b0528e12c1f34d}{activePin}}\ =\ 8;\ }
+\DoxyCodeLine{Scheduler\ runner;}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ fadeSteps\ =\ 50;}
+\DoxyCodeLine{\textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ fadeIntervalMs\ =\ 10;}
+\DoxyCodeLine{\textcolor{keywordtype}{int}\ fadeStep\ =\ 0;}
+\DoxyCodeLine{\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ stateTimer\ =\ 0;}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keyword}{enum}\ \mbox{\hyperlink{main_8cpp_a406de9d429029db9e502b1c78c73d46e}{LedState}}\ \{}
+\DoxyCodeLine{\ \ STATE\_DARK,}
+\DoxyCodeLine{\ \ STATE\_FADE\_ON,}
+\DoxyCodeLine{\ \ STATE\_BRIGHT,}
+\DoxyCodeLine{\ \ STATE\_FADE\_OFF}
+\DoxyCodeLine{\};}
+\DoxyCodeLine{}
+\DoxyCodeLine{\mbox{\hyperlink{main_8cpp_a406de9d429029db9e502b1c78c73d46e}{LedState}}\ currentState\ =\ STATE\_DARK;}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ setLedBrightness(\textcolor{keywordtype}{int}\ brightness);}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ \mbox{\hyperlink{main_8cpp_a5dcf57c24eebfc4983a774c23f7eedb4}{ledStateTick}}();}
+\DoxyCodeLine{}
+\DoxyCodeLine{Task\ stateTask(fadeIntervalMs,\ TASK\_FOREVER,\ \&\mbox{\hyperlink{main_8cpp_a5dcf57c24eebfc4983a774c23f7eedb4}{ledStateTick}});}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ \mbox{\hyperlink{main_8cpp_a4fc01d736fe50cf5b977f755b675f11d}{setup}}()\ \{}
+\DoxyCodeLine{\ \ Serial.begin(115200);}
+\DoxyCodeLine{\ \ delay(2000);\ \textcolor{comment}{//\ Längere\ Verzögerung\ für\ ESP32-\/C3\ serielle\ Initialisierung}}
+\DoxyCodeLine{\ \ Serial.println(\textcolor{stringliteral}{"{}\(\backslash\)n\(\backslash\)nStarting..."{}});}
+\DoxyCodeLine{\ \ Serial.print(\textcolor{stringliteral}{"{}LED\_BUILTIN="{}});}
+\DoxyCodeLine{\ \ Serial.println(LED\_BUILTIN);}
+\DoxyCodeLine{\ \ Serial.print(\textcolor{stringliteral}{"{}Using\ activePin="{}});}
+\DoxyCodeLine{\ \ Serial.println(\mbox{\hyperlink{main_8cpp_a3104a110d19dba1da3b0528e12c1f34d}{activePin}});}
+\DoxyCodeLine{\ \ Serial.flush();}
+\DoxyCodeLine{}
+\DoxyCodeLine{\ \ pinMode(\mbox{\hyperlink{main_8cpp_a3104a110d19dba1da3b0528e12c1f34d}{activePin}},\ OUTPUT);}
+\DoxyCodeLine{\ \ \textcolor{comment}{//\ Setup\ LEDC\ (ESP32\ PWM):\ Kanal\ 0,\ 5\ kHz,\ 8-\/bit\ Auflösung}}
+\DoxyCodeLine{\ \ ledcSetup(0,\ 5000,\ 8);}
+\DoxyCodeLine{\ \ ledcAttachPin(\mbox{\hyperlink{main_8cpp_a3104a110d19dba1da3b0528e12c1f34d}{activePin}},\ 0);}
+\DoxyCodeLine{\ \ setLedBrightness(0);\ \textcolor{comment}{//\ LED\ aus\ (active\ LOW)}}
+\DoxyCodeLine{}
+\DoxyCodeLine{\ \ runner.init();}
+\DoxyCodeLine{\ \ runner.addTask(stateTask);}
+\DoxyCodeLine{\ \ stateTask.enable();}
+\DoxyCodeLine{}
+\DoxyCodeLine{\ \ Serial.println(\textcolor{stringliteral}{"{}State:\ dark\ 1s"{}});}
+\DoxyCodeLine{\ \ currentState\ =\ STATE\_DARK;}
+\DoxyCodeLine{\ \ stateTimer\ =\ 0;}
+\DoxyCodeLine{\ \ fadeStep\ =\ 0;}
+\DoxyCodeLine{\}}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ \mbox{\hyperlink{main_8cpp_afe461d27b9c48d5921c00d521181f12f}{loop}}()\ \{}
+\DoxyCodeLine{\ \ runner.execute();}
+\DoxyCodeLine{\}}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ setLedBrightness(\textcolor{keywordtype}{int}\ brightness)\ \{}
+\DoxyCodeLine{\ \ \textcolor{comment}{//\ Absichern\ des\ Wertebereichs\ und\ Umskalierung\ für\ aktive\ LOW-\/Logik}}
+\DoxyCodeLine{\ \ brightness\ =\ constrain(brightness,\ 0,\ 255);}
+\DoxyCodeLine{\ \ uint8\_t\ duty\ =\ 255\ -\/\ brightness;\ \textcolor{comment}{//\ invertieren\ wegen\ active\ LOW}}
+\DoxyCodeLine{\ \ ledcWrite(0,\ duty);}
+\DoxyCodeLine{\}}
+\DoxyCodeLine{}
+\DoxyCodeLine{\textcolor{keywordtype}{void}\ \mbox{\hyperlink{main_8cpp_a5dcf57c24eebfc4983a774c23f7eedb4}{ledStateTick}}()\ \{}
+\DoxyCodeLine{\ \ \textcolor{keywordflow}{switch}\ (currentState)\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{case}\ STATE\_DARK:}
+\DoxyCodeLine{\ \ \ \ \ \ stateTimer\ +=\ fadeIntervalMs;}
+\DoxyCodeLine{\ \ \ \ \ \ \textcolor{keywordflow}{if}\ (stateTimer\ >=\ 1000)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ currentState\ =\ STATE\_FADE\_ON;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ stateTimer\ =\ 0;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ fadeStep\ =\ 0;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ Serial.println(\textcolor{stringliteral}{"{}State:\ fading\ on\ 500ms"{}});}
+\DoxyCodeLine{\ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{case}\ STATE\_FADE\_ON:\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \textcolor{keywordtype}{int}\ brightness\ =\ map(fadeStep,\ 0,\ fadeSteps\ -\/\ 1,\ 0,\ 255);}
+\DoxyCodeLine{\ \ \ \ \ \ setLedBrightness(brightness);}
+\DoxyCodeLine{\ \ \ \ \ \ fadeStep++;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fadeStep\ >=\ fadeSteps)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ currentState\ =\ STATE\_BRIGHT;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ stateTimer\ =\ 0;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ setLedBrightness(255);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ Serial.println(\textcolor{stringliteral}{"{}State:\ bright\ 1s"{}});}
+\DoxyCodeLine{\ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\ \ \ \ \}}
+\DoxyCodeLine{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{case}\ STATE\_BRIGHT:}
+\DoxyCodeLine{\ \ \ \ \ \ stateTimer\ +=\ fadeIntervalMs;}
+\DoxyCodeLine{\ \ \ \ \ \ \textcolor{keywordflow}{if}\ (stateTimer\ >=\ 1000)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ currentState\ =\ STATE\_FADE\_OFF;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ stateTimer\ =\ 0;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ fadeStep\ =\ 0;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ Serial.println(\textcolor{stringliteral}{"{}State:\ fading\ off\ 500ms"{}});}
+\DoxyCodeLine{\ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{}
+\DoxyCodeLine{\ \ \ \ \textcolor{keywordflow}{case}\ STATE\_FADE\_OFF:\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \textcolor{keywordtype}{int}\ brightness\ =\ map(fadeStep,\ 0,\ fadeSteps\ -\/\ 1,\ 255,\ 0);}
+\DoxyCodeLine{\ \ \ \ \ \ setLedBrightness(brightness);}
+\DoxyCodeLine{\ \ \ \ \ \ fadeStep++;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fadeStep\ >=\ fadeSteps)\ \{}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ currentState\ =\ STATE\_DARK;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ stateTimer\ =\ 0;}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ setLedBrightness(0);}
+\DoxyCodeLine{\ \ \ \ \ \ \ \ Serial.println(\textcolor{stringliteral}{"{}State:\ dark\ 1s"{}});}
+\DoxyCodeLine{\ \ \ \ \ \ \}}
+\DoxyCodeLine{\ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{\ \ \ \ \}}
+\DoxyCodeLine{\ \ \}}
+\DoxyCodeLine{\}}
+
+\end{DoxyCodeInclude}
+ 
